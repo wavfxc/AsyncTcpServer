@@ -42,8 +42,17 @@ int main() {
     sockaddr_in address{};
     address.sin_family = AF_INET;
     address.sin_port = htons(PORT);
-    if (inet_pton(AF_INET, SERVER_IP, &address.sin_addr) != 1 ||
-        connect(client, reinterpret_cast<sockaddr*>(&address), sizeof(address)) < 0) {
+    if (inet_pton(AF_INET, SERVER_IP, &address.sin_addr) != 1) {
+        std::cerr << "Invalid server IP address\n";
+        close_socket(client);
+#ifdef _WIN32
+        WSACleanup();
+#endif
+        return 1;
+    }
+
+    std::cout << "Connecting to " << SERVER_IP << ':' << PORT << "...\n";
+    if (connect(client, reinterpret_cast<sockaddr*>(&address), sizeof(address)) < 0) {
         std::cerr << "connect() failed. Start the server first.\n";
         close_socket(client);
 #ifdef _WIN32
